@@ -1,5 +1,38 @@
+import {
+  listStudentsSchema,
+  getRoadmapSchema,
+  listSessionsSchema,
+  getProgressSchema,
+} from '../schemas/readTools.js';
+import { listStudents } from '../services/studentService.js';
+import { getRoadmap } from '../services/roadmapService.js';
+import { listSessions } from '../services/sessionService.js';
+import { getProgress } from '../services/progressService.js';
+
 // The list of tools. Each tool has:
 //   description: what a model reads to decide when to use it
 //   schema:      the zod check for its arguments
-//   handler:     the function that does the work (caller, args) => data
-export const tools = {};
+//   handler:     the function that does the work: (caller, args) => data
+export const tools = {
+  list_students: {
+    description:
+      'List the students the current user can act for. Use it first when you do not know a student_id. Optionally filter by name.',
+    schema: listStudentsSchema,
+    handler: listStudents,
+  },
+  get_roadmap: {
+    description: "Get a student's goals and milestones (with status and due dates).",
+    schema: getRoadmapSchema,
+    handler: getRoadmap,
+  },
+  list_sessions: {
+    description: "List a student's mentor sessions, earliest first. Use status upcoming or past, or leave it out for all.",
+    schema: listSessionsSchema,
+    handler: listSessions,
+  },
+  get_progress: {
+    description: "Get a student's dated progress entries, optionally between two dates (both included).",
+    schema: getProgressSchema,
+    handler: getProgress,
+  },
+};
