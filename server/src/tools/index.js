@@ -3,11 +3,13 @@ import {
   getRoadmapSchema,
   listSessionsSchema,
   getProgressSchema,
+  searchFaqsSchema,
 } from '../schemas/readTools.js';
 import { listStudents } from '../services/studentService.js';
 import { getRoadmap } from '../services/roadmapService.js';
 import { listSessions } from '../services/sessionService.js';
 import { getProgress } from '../services/progressService.js';
+import { searchFaqs } from '../services/faqService.js';
 
 // The list of tools. Each tool has:
 //   description: what a model reads to decide when to use it
@@ -34,5 +36,10 @@ export const tools = {
     description: "Get a student's dated progress entries, optionally between two dates (both included).",
     schema: getProgressSchema,
     handler: getProgress,
+  },
+  search_faqs: {
+    description: 'Search the program FAQs (rules, policies, timings). Pass the question in plain words.',
+    schema: searchFaqsSchema,
+    handler: searchFaqs,
   },
 };
