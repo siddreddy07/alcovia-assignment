@@ -1,5 +1,6 @@
 import { getDb, now } from '../store/store.js';
 import { requireStudentAccess } from '../auth/access.js';
+import { logToolError } from '../helpers/logger.js';
 
 // Turns a stored session into what we are allowed to show.
 // We never send internal_note or mentor_id. The family only sees summary_for_family.
@@ -27,20 +28,25 @@ export function toPublicSession(session) {
 
 // Tool: list_sessions
 export function listSessions(caller, args) {
-  const student = requireStudentAccess(caller, args.student_id);
-  const currentTime = now();
+  try {
+    const student = requireStudentAccess(caller, args.student_id);
+    const currentTime = now();
 
-  let sessions = getDb().sessions.filter((s) => s.student_id === student.student_id);
+    let sessions = getDb().sessions.filter((s) => s.student_id === student.student_id);
 
-  if (args.status === 'upcoming') {
-    // Starts in the future and has not been cancelled
-    sessions = sessions.filter((s) => new Date(s.start) >= currentTime && s.status === 'scheduled');
-  } else if (args.status === 'past') {
-    sessions = sessions.filter((s) => new Date(s.start) < currentTime);
+    if (args.status === 'upcoming') {
+      // Starts in the future and has not been cancelled
+      sessions = sessions.filter((s) => new Date(s.start) >= currentTime && s.status === 'scheduled');
+    } else if (args.status === 'past') {
+      sessions = sessions.filter((s) => new Date(s.start) < currentTime);
+    }
+
+    // Earliest first
+    sessions.sort((a, b) => new Date(a.start) - new Date(b.start));
+
+    return { sessions: sessions.map(toPublicSession) };
+  } catch (error) {
+    logToolError('list_sessions', caller, error);
+    throw error; // the error handler builds the reply
   }
-
-  // Earliest first
-  sessions.sort((a, b) => new Date(a.start) - new Date(b.start));
-
-  return { sessions: sessions.map(toPublicSession) };
 }

@@ -1,4 +1,5 @@
 import { getDb } from '../store/store.js';
+import { logToolError } from '../helpers/logger.js';
 
 // Words that carry no meaning for matching ("the", "is", "how" ...)
 const STOP_WORDS = new Set([
@@ -52,43 +53,48 @@ function keepNewestOfEachQuestion(faqs) {
 
 // Tool: search_faqs
 export function searchFaqs(caller, args) {
-  // Internal FAQs are for coaches only
-  let faqs = getDb().faqs.filter((faq) => faq.audience === 'all' || caller.role === 'coach');
-  faqs = keepNewestOfEachQuestion(faqs);
+  try {
+    // Internal FAQs are for coaches only
+    let faqs = getDb().faqs.filter((faq) => faq.audience === 'all' || caller.role === 'coach');
+    faqs = keepNewestOfEachQuestion(faqs);
 
-  const queryWords = new Set(toWords(args.query));
+    const queryWords = new Set(toWords(args.query));
 
-  const scored = [];
-  for (const faq of faqs) {
-    const questionWords = new Set(toWords(faq.question));
-    const answerWords = new Set(toWords(faq.answer));
+    const scored = [];
+    for (const faq of faqs) {
+      const questionWords = new Set(toWords(faq.question));
+      const answerWords = new Set(toWords(faq.answer));
 
-    let questionHits = 0;
-    let answerHits = 0;
-    for (const word of queryWords) {
-      if (questionWords.has(word)) questionHits += 1;
-      else if (answerWords.has(word)) answerHits += 1;
+      let questionHits = 0;
+      let answerHits = 0;
+      for (const word of queryWords) {
+        if (questionWords.has(word)) questionHits += 1;
+        else if (answerWords.has(word)) answerHits += 1;
+      }
+
+      // A real match needs a word in the question, or two words in the answer.
+      // Otherwise we return nothing rather than a weak guess.
+      if (questionHits >= 1 || answerHits >= 2) {
+        scored.push({ faq, score: questionHits * 3 + answerHits });
+      }
     }
 
-    // A real match needs a word in the question, or two words in the answer.
-    // Otherwise we return nothing rather than a weak guess.
-    if (questionHits >= 1 || answerHits >= 2) {
-      scored.push({ faq, score: questionHits * 3 + answerHits });
+    // Best match first. If two are equal, the newer FAQ goes first.
+    scored.sort((a, b) => b.score - a.score || b.faq.updated_at.localeCompare(a.faq.updated_at));
+
+    const results = scored.slice(0, 5).map(({ faq }) => ({
+      faq_id: faq.faq_id,
+      question: faq.question,
+      answer: faq.answer,
+      updated_at: faq.updated_at,
+    }));
+
+    if (results.length === 0) {
+      return { results, message: 'No FAQ answers this question. Do not guess; suggest asking the coach.' };
     }
+    return { results };
+  } catch (error) {
+    logToolError('search_faqs', caller, error);
+    throw error; // the error handler builds the reply
   }
-
-  // Best match first. If two are equal, the newer FAQ goes first.
-  scored.sort((a, b) => b.score - a.score || b.faq.updated_at.localeCompare(a.faq.updated_at));
-
-  const results = scored.slice(0, 5).map(({ faq }) => ({
-    faq_id: faq.faq_id,
-    question: faq.question,
-    answer: faq.answer,
-    updated_at: faq.updated_at,
-  }));
-
-  if (results.length === 0) {
-    return { results, message: 'No FAQ answers this question. Do not guess; suggest asking the coach.' };
-  }
-  return { results };
 }
