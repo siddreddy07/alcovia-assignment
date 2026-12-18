@@ -9,4 +9,5 @@ export const PORT = Number(process.env.PORT) || 3000;
 export const DATA_DIR = path.resolve(here, '../../../data');
 
 // Every successful action is appended here (one JSON object per line)
-export const ACTION_LOG_PATH = path.resolve(here, '../../actions_log.jsonl');
+// (the tests point this somewhere else, so they never clear the real log)
+export const ACTION_LOG_PATH = process.env.ACTION_LOG_PATH || path.resolve(here, '../../actions_log.jsonl');
