@@ -42,8 +42,7 @@ export function runTool(req, res) {
     const code = error.status ? error.code : 'invalid_request';
     const message = error.status ? error.message : 'Something went wrong on the server.';
 
-    // One short line for a refusal, the full error for a bug
-    console.log(`${req.params.name} failed:`, error.status ? error.message : error);
+    console.log(`${req.params.name} failed:`, error);
     return res.status(status).json({ ok: false, error: { code, message } });
   }
 }
