@@ -45,10 +45,12 @@ Listens on `http://localhost:3000` (set `PORT` to change). Endpoints: `GET /tool
 
 ## Tests
 
+```
+cd server && npm test
+```
+
+`server/test/tools.test.js` checks the rules that matter most: the 8 sample calls, privacy, messy data, reschedule refusals and actions. It starts its own server and uses a temporary action log.
+
 `postman/alcovia.postman_collection.json` holds 66 requests, each with a check: the 8 sample calls, privacy attacks, the data quirks, every reschedule refusal, the other actions and bad input. It asks "what should be refused?" as much as "what should work?".
 
-With the server running, import it into Postman and run the whole collection in order, or:
-
-```
-npx newman run postman/alcovia.postman_collection.json
-```
+For the wider set, with the server running, import it into Postman and run the whole collection in order.
