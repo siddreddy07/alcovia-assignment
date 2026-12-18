@@ -10,8 +10,14 @@ import { getRoadmap } from '../services/roadmapService.js';
 import { listSessions } from '../services/sessionService.js';
 import { getProgress } from '../services/progressService.js';
 import { searchFaqs } from '../services/faqService.js';
-import { rescheduleSessionSchema } from '../schemas/actionTools.js';
+import {
+  rescheduleSessionSchema,
+  escalateToCoachSchema,
+  logFeedbackSchema,
+} from '../schemas/actionTools.js';
 import { rescheduleSession } from '../services/rescheduleService.js';
+import { escalateToCoach } from '../services/escalationService.js';
+import { logFeedback } from '../services/feedbackService.js';
 
 // The list of tools. Each tool has:
 //   description: what a model reads to decide when to use it
@@ -49,5 +55,16 @@ export const tools = {
       'Move an upcoming session to a new time. This changes the real schedule, so confirm the exact time with the user first.',
     schema: rescheduleSessionSchema,
     handler: rescheduleSession,
+  },
+  escalate_to_coach: {
+    description:
+      "Create a task for the student's coach when the user needs a person: a mentor change, a concern, a complaint that needs action.",
+    schema: escalateToCoachSchema,
+    handler: escalateToCoach,
+  },
+  log_feedback: {
+    description: 'Record feedback or a complaint about the program. Use escalate_to_coach instead if someone must act on it.',
+    schema: logFeedbackSchema,
+    handler: logFeedback,
   },
 };

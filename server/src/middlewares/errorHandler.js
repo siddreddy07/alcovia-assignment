@@ -18,6 +18,11 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json(fail('invalid_request', 'The request body is not valid JSON.'));
   }
 
+  // Other problems with the request body (for example, it is too large)
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json(fail('invalid_request', 'The request body could not be read.'));
+  }
+
   // A real bug on our side. Log it for us, tell the caller nothing private.
   console.error(err);
   return res.status(500).json(fail('internal_error', 'Something went wrong on the server.'));
