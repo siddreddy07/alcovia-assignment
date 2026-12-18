@@ -7,6 +7,11 @@ import { clearActionLog } from './store/actionLog.js';
 reset();
 clearActionLog();
 
-app.listen(PORT, () => {
+// Express 5 also calls this when the server could not start, so check for an error
+app.listen(PORT, (error) => {
+  if (error) {
+    console.error(`Could not start on port ${PORT}: ${error.message}`);
+    process.exit(1);
+  }
   console.log(`Alcovia tool service running on http://localhost:${PORT}`);
 });
