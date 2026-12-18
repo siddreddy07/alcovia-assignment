@@ -1,5 +1,4 @@
 import { getDb } from '../store/store.js';
-import { ToolError } from '../helpers/response.js';
 
 // Checks that the caller is a real person and that their role matches their ID.
 // Example: role "teen" must use a student ID, "parent" a parent ID, "coach" a coach ID.
@@ -18,7 +17,11 @@ export function authenticate(callerId, role) {
   }
 
   if (!person) {
-    throw new ToolError('forbidden', 'The caller_id does not match a known user with this role.');
+    throw {
+      status: 403,
+      code: 'forbidden',
+      message: 'The caller_id does not match a known user with this role.',
+    };
   }
 
   return { id, role };

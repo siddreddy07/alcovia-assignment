@@ -2,7 +2,6 @@ import { getDb, now } from '../store/store.js';
 import { appendAction, readActions } from '../store/actionLog.js';
 import { requireStudentAccess } from '../auth/access.js';
 import { parseDateTime, formatIst } from '../helpers/dates.js';
-import { ToolError } from '../helpers/response.js';
 import { toPublicSession } from './sessionService.js';
 
 // The program rules (newest reschedule FAQ, F017, and winter break FAQ, F016)
@@ -19,7 +18,7 @@ function findSession(caller, sessionId) {
   const id = sessionId.toUpperCase();
   const session = getDb().sessions.find((s) => s.session_id === id);
   if (!session) {
-    throw new ToolError('forbidden', 'You do not have access to this session.');
+    throw { status: 403, code: 'forbidden', message: 'You do not have access to this session.' };
   }
   const student = requireStudentAccess(caller, session.student_id);
   return { session, student };
@@ -31,12 +30,17 @@ function readNewTime(text) {
 
   // A date (or time) without a timezone: we must ask, not guess
   if (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/.test(text)) {
-    throw new ToolError(
-      'needs_clarification',
-      'Ask the user for the exact time and send it with a timezone, like 2026-12-28T17:30:00+05:30.'
-    );
+    throw {
+      status: 422,
+      code: 'needs_clarification',
+      message: 'Ask the user for the exact time and send it with a timezone, like 2026-12-28T17:30:00+05:30.',
+    };
   }
-  throw new ToolError('invalid_request', 'new_datetime must be a real time like 2026-12-28T17:30:00+05:30.');
+  throw {
+    status: 400,
+    code: 'invalid_request',
+    message: 'new_datetime must be a real time like 2026-12-28T17:30:00+05:30.',
+  };
 }
 
 function isInWinterBreak(time) {
@@ -69,36 +73,57 @@ export function rescheduleSession(caller, args) {
 
     // 1. Can this session be moved at all?
     if (student.status === 'paused') {
-      throw new ToolError('forbidden', "This student's program is paused. Sessions cannot be rescheduled.");
+      throw {
+        status: 403,
+        code: 'forbidden',
+        message: "This student's program is paused. Sessions cannot be rescheduled.",
+      };
     }
     if (session.status !== 'scheduled') {
-      throw new ToolError('invalid_request', `This session is ${session.status}, so it cannot be moved.`);
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: `This session is ${session.status}, so it cannot be moved.`,
+      };
     }
     if (oldStart <= currentTime) {
-      throw new ToolError('invalid_request', 'This session has already started or passed.');
+      throw { status: 400, code: 'invalid_request', message: 'This session has already started or passed.' };
     }
     if (oldStart - currentTime < NOTICE_HOURS * HOUR) {
-      throw new ToolError('invalid_request', `Sessions need at least ${NOTICE_HOURS} hours' notice to be moved.`);
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: `Sessions need at least ${NOTICE_HOURS} hours' notice to be moved.`,
+      };
     }
 
     // 2. Is the new time acceptable?
     const newStart = readNewTime(args.new_datetime);
     if (newStart - currentTime < NOTICE_HOURS * HOUR) {
-      throw new ToolError('invalid_request', `The new time must be at least ${NOTICE_HOURS} hours from now.`);
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: `The new time must be at least ${NOTICE_HOURS} hours from now.`,
+      };
     }
     if (newStart.getTime() === oldStart.getTime()) {
-      throw new ToolError('invalid_request', 'The session is already at that time.');
+      throw { status: 400, code: 'invalid_request', message: 'The session is already at that time.' };
     }
     if (isInWinterBreak(newStart)) {
-      throw new ToolError('invalid_request', 'There are no sessions from 30 December to 3 January (winter break).');
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: 'There are no sessions from 30 December to 3 January (winter break).',
+      };
     }
 
     // 3. Monthly limit
     if (reschedulesThisMonth(student.student_id) >= MAX_RESCHEDULES_PER_MONTH) {
-      throw new ToolError(
-        'invalid_request',
-        `The limit of ${MAX_RESCHEDULES_PER_MONTH} reschedules this month is used up. Escalate to the coach instead.`
-      );
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: `The limit of ${MAX_RESCHEDULES_PER_MONTH} reschedules this month is used up. Escalate to the coach instead.`,
+      };
     }
 
     // 4. No double booking, for the student or for the mentor
@@ -110,7 +135,11 @@ export function rescheduleSession(caller, args) {
         overlaps(newStart, session.duration_min, new Date(other.start), other.duration_min)
     );
     if (clash) {
-      throw new ToolError('invalid_request', 'The student or the mentor already has a session at that time.');
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: 'The student or the mentor already has a session at that time.',
+      };
     }
 
     // All checks passed: write the log first, then change the data

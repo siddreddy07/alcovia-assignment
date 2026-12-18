@@ -1,6 +1,5 @@
 import { getDb } from '../store/store.js';
 import { requireStudentAccess } from '../auth/access.js';
-import { ToolError } from '../helpers/response.js';
 
 // Tool: get_roadmap
 export function getRoadmap(caller, args) {
@@ -10,7 +9,7 @@ export function getRoadmap(caller, args) {
     const roadmap = getDb().roadmaps.find((r) => r.student_id === student.student_id);
     if (!roadmap) {
       // Do not invent an empty roadmap. Say clearly that there is none.
-      throw new ToolError('not_found', `${student.student_id} does not have a roadmap yet.`);
+      throw { status: 404, code: 'not_found', message: `${student.student_id} does not have a roadmap yet.` };
     }
 
     return {

@@ -1,5 +1,4 @@
 import { getDb } from '../store/store.js';
-import { ToolError } from '../helpers/response.js';
 
 // THE place where "who may see which student" is decided. Every tool uses these two functions.
 // students.json is the source of truth (parents.json and coaches.json agree with it).
@@ -24,7 +23,7 @@ export function requireStudentAccess(caller, studentId) {
   const student = getDb().students.find((s) => s.student_id === id);
 
   if (!student || !canSee(caller, student)) {
-    throw new ToolError('forbidden', 'You do not have access to this student.');
+    throw { status: 403, code: 'forbidden', message: 'You do not have access to this student.' };
   }
   return student;
 }

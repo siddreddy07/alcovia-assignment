@@ -1,14 +1,17 @@
 import { getDb } from '../store/store.js';
 import { requireStudentAccess } from '../auth/access.js';
 import { toIsoDate } from '../helpers/dates.js';
-import { ToolError } from '../helpers/response.js';
 
 // Reads an optional "from" / "to" date. Wrong format gives a clear error.
 function readDateArg(value, fieldName) {
   if (value === undefined || value === '') return null;
   const date = toIsoDate(value);
   if (!date) {
-    throw new ToolError('invalid_request', `${fieldName} must be a real date like 2026-12-21.`);
+    throw {
+      status: 400,
+      code: 'invalid_request',
+      message: `${fieldName} must be a real date like 2026-12-21.`,
+    };
   }
   return date;
 }
@@ -21,7 +24,7 @@ export function getProgress(caller, args) {
     const from = readDateArg(args.from, 'from');
     const to = readDateArg(args.to, 'to');
     if (from && to && from > to) {
-      throw new ToolError('invalid_request', '"from" must not be after "to".');
+      throw { status: 400, code: 'invalid_request', message: '"from" must not be after "to".' };
     }
 
     // Dates are in YYYY-MM-DD form, so comparing them as text works.

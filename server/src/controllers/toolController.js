@@ -1,7 +1,6 @@
 import { tools } from '../tools/index.js';
 import { envelopeSchema, describeZodError } from '../schemas/envelope.js';
 import { authenticate } from '../auth/authenticate.js';
-import { ToolError, ok, fail, STATUS_FOR_CODE } from '../helpers/response.js';
 
 // POST /tools/:name  ->  runs one tool.
 // Steps: find the tool, check the request shape, check the caller, check the args, run it.
@@ -11,14 +10,18 @@ export function runTool(req, res) {
 
     // 1. Does this tool exist? (hasOwn stops names like "constructor" from slipping through)
     if (!Object.hasOwn(tools, toolName)) {
-      throw new ToolError('not_found', `There is no tool called "${toolName}". Use GET /tools to see the list.`);
+      throw {
+        status: 404,
+        code: 'not_found',
+        message: `There is no tool called "${toolName}". Use GET /tools to see the list.`,
+      };
     }
     const tool = tools[toolName];
 
     // 2. Is the request body shaped correctly?
     const envelope = envelopeSchema.safeParse(req.body ?? {});
     if (!envelope.success) {
-      throw new ToolError('invalid_request', describeZodError(envelope.error));
+      throw { status: 400, code: 'invalid_request', message: describeZodError(envelope.error) };
     }
 
     // 3. Is the caller a real person with the right role?
@@ -27,21 +30,20 @@ export function runTool(req, res) {
     // 4. Are the tool's own arguments valid? (unknown arguments are rejected)
     const args = tool.schema.safeParse(envelope.data.args);
     if (!args.success) {
-      throw new ToolError('invalid_request', describeZodError(args.error));
+      throw { status: 400, code: 'invalid_request', message: describeZodError(args.error) };
     }
 
     // 5. Run the tool (the service)
     const data = tool.handler(caller, args.data);
-    return res.status(200).json(ok(data));
+    return res.status(200).json({ ok: true, data });
   } catch (error) {
-    // Something we refused on purpose: send its code and matching status
-    if (error instanceof ToolError) {
-      console.log(`${req.params.name} refused: ${error.code} - ${error.message}`);
-      return res.status(STATUS_FOR_CODE[error.code]).json(fail(error.code, error.message));
-    }
+    // Our own refusals have a status (403, 404, ...). Anything without one is a bug.
+    const status = error.status || 500;
+    const code = error.status ? error.code : 'invalid_request';
+    const message = error.status ? error.message : 'Something went wrong on the server.';
 
-    // Anything else is a bug on our side
-    console.log(`${req.params.name} failed:`, error);
-    return res.status(500).json(fail('invalid_request', 'Something went wrong on the server.'));
+    // One short line for a refusal, the full error for a bug
+    console.log(`${req.params.name} failed:`, error.status ? error.message : error);
+    return res.status(status).json({ ok: false, error: { code, message } });
   }
 }

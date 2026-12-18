@@ -2,7 +2,6 @@ import { now, nextId } from '../store/store.js';
 import { appendAction, readActions } from '../store/actionLog.js';
 import { requireStudentAccess } from '../auth/access.js';
 import { formatIst } from '../helpers/dates.js';
-import { ToolError } from '../helpers/response.js';
 
 // A summary shorter than this ("help") does not tell the coach anything
 const MIN_SUMMARY_LENGTH = 10;
@@ -14,7 +13,11 @@ export function escalateToCoach(caller, args) {
     const student = requireStudentAccess(caller, args.student_id);
 
     if (args.summary.length < MIN_SUMMARY_LENGTH) {
-      throw new ToolError('needs_clarification', 'Ask the user what the coach should help with, then send a fuller summary.');
+      throw {
+        status: 422,
+        code: 'needs_clarification',
+        message: 'Ask the user what the coach should help with, then send a fuller summary.',
+      };
     }
 
     // Do not give the coach the same task twice
@@ -26,7 +29,11 @@ export function escalateToCoach(caller, args) {
         a.summary.toLowerCase() === args.summary.toLowerCase()
     );
     if (duplicate) {
-      throw new ToolError('invalid_request', `This was already sent to the coach as task ${duplicate.task_id}.`);
+      throw {
+        status: 400,
+        code: 'invalid_request',
+        message: `This was already sent to the coach as task ${duplicate.task_id}.`,
+      };
     }
 
     const task = {
