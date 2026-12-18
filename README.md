@@ -45,7 +45,7 @@ Listens on `http://localhost:3000` (set `PORT` to change). Endpoints: `GET /tool
 
 ## Tests
 
-`postman/alcovia.postman_collection.json` holds 75 requests, each with a check: the 8 sample calls, privacy attacks, the data quirks, every reschedule refusal, the other actions and bad input. It asks "what should be refused?" as much as "what should work?".
+`postman/alcovia.postman_collection.json` holds 66 requests, each with a check: the 8 sample calls, privacy attacks, the data quirks, every reschedule refusal, the other actions and bad input. It asks "what should be refused?" as much as "what should work?".
 
 With the server running, import it into Postman and run the whole collection in order, or:
 
