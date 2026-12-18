@@ -42,4 +42,13 @@ Listens on `http://localhost:3000` (set `PORT` to change). Endpoints: `GET /tool
 
 - FAQ search is word matching, so a loosely related entry can appear (a parent asking about a "retention discount" gets the sibling discount). Internal entries never leak.
 - State is in memory and one process; restarting restores the original data and clears the log.
-- There is no automated test suite in this repository yet.
+
+## Tests
+
+`postman/alcovia.postman_collection.json` holds 75 requests, each with a check: the 8 sample calls, privacy attacks, the data quirks, every reschedule refusal, the other actions and bad input. It asks "what should be refused?" as much as "what should work?".
+
+With the server running, import it into Postman and run the whole collection in order, or:
+
+```
+npx newman run postman/alcovia.postman_collection.json
+```
