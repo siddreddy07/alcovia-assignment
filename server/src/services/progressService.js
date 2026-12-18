@@ -2,7 +2,6 @@ import { getDb } from '../store/store.js';
 import { requireStudentAccess } from '../auth/access.js';
 import { toIsoDate } from '../helpers/dates.js';
 import { ToolError } from '../helpers/response.js';
-import { logToolError } from '../helpers/logger.js';
 
 // Reads an optional "from" / "to" date. Wrong format gives a clear error.
 function readDateArg(value, fieldName) {
@@ -42,7 +41,6 @@ export function getProgress(caller, args) {
       })),
     };
   } catch (error) {
-    logToolError('get_progress', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }

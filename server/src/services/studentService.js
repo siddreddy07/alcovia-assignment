@@ -1,5 +1,4 @@
 import { getVisibleStudents } from '../auth/access.js';
-import { logToolError } from '../helpers/logger.js';
 
 // Tool: list_students
 // Returns only the students this caller is allowed to see, optionally filtered by name.
@@ -23,7 +22,6 @@ export function listStudents(caller, args) {
       })),
     };
   } catch (error) {
-    logToolError('list_students', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }

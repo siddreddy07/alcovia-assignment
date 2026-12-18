@@ -12,7 +12,7 @@ export const STATUS_FOR_CODE = {
   needs_clarification: 422,
 };
 
-// Throw this anywhere in a tool. The error handler turns it into a proper reply.
+// Throw this anywhere in a tool. The controller catches it and sends the reply.
 // Example: throw new ToolError('forbidden', 'You cannot view this student.');
 export class ToolError extends Error {
   constructor(code, message) {

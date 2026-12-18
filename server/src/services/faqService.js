@@ -1,5 +1,4 @@
 import { getDb } from '../store/store.js';
-import { logToolError } from '../helpers/logger.js';
 
 // Words that carry no meaning for matching ("the", "is", "how" ...)
 const STOP_WORDS = new Set([
@@ -94,7 +93,6 @@ export function searchFaqs(caller, args) {
     }
     return { results };
   } catch (error) {
-    logToolError('search_faqs', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }

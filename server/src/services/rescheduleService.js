@@ -4,7 +4,6 @@ import { requireStudentAccess } from '../auth/access.js';
 import { parseDateTime, formatIst } from '../helpers/dates.js';
 import { ToolError } from '../helpers/response.js';
 import { toPublicSession } from './sessionService.js';
-import { logToolError } from '../helpers/logger.js';
 
 // The program rules (newest reschedule FAQ, F017, and winter break FAQ, F016)
 const NOTICE_HOURS = 12;
@@ -130,7 +129,6 @@ export function rescheduleSession(caller, args) {
 
     return { session: toPublicSession(session) };
   } catch (error) {
-    logToolError('reschedule_session', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }

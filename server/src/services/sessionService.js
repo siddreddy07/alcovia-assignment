@@ -1,6 +1,5 @@
 import { getDb, now } from '../store/store.js';
 import { requireStudentAccess } from '../auth/access.js';
-import { logToolError } from '../helpers/logger.js';
 
 // Turns a stored session into what we are allowed to show.
 // We never send internal_note or mentor_id. The family only sees summary_for_family.
@@ -46,7 +45,6 @@ export function listSessions(caller, args) {
 
     return { sessions: sessions.map(toPublicSession) };
   } catch (error) {
-    logToolError('list_sessions', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }

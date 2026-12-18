@@ -3,7 +3,6 @@ import { appendAction, readActions } from '../store/actionLog.js';
 import { requireStudentAccess } from '../auth/access.js';
 import { formatIst } from '../helpers/dates.js';
 import { ToolError } from '../helpers/response.js';
-import { logToolError } from '../helpers/logger.js';
 
 // A summary shorter than this ("help") does not tell the coach anything
 const MIN_SUMMARY_LENGTH = 10;
@@ -49,7 +48,6 @@ export function escalateToCoach(caller, args) {
 
     return { task };
   } catch (error) {
-    logToolError('escalate_to_coach', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }

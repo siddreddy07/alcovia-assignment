@@ -1,7 +1,6 @@
 import { getDb } from '../store/store.js';
 import { requireStudentAccess } from '../auth/access.js';
 import { ToolError } from '../helpers/response.js';
-import { logToolError } from '../helpers/logger.js';
 
 // Tool: get_roadmap
 export function getRoadmap(caller, args) {
@@ -29,7 +28,6 @@ export function getRoadmap(caller, args) {
       })),
     };
   } catch (error) {
-    logToolError('get_roadmap', caller, error);
-    throw error; // the error handler builds the reply
+    throw error; // the controller catches it
   }
 }
