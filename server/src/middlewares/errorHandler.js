@@ -24,6 +24,7 @@ export function errorHandler(err, req, res, next) {
   }
 
   // A real bug on our side. Log it for us, tell the caller nothing private.
+  // Only four error codes are allowed, so status 500 is what marks this as our fault.
   console.error(err);
-  return res.status(500).json(fail('internal_error', 'Something went wrong on the server.'));
+  return res.status(500).json(fail('invalid_request', 'Something went wrong on the server. Do not retry.'));
 }
