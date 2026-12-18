@@ -3,7 +3,7 @@ import { requireStudentAccess } from '../auth/access.js';
 
 // Turns a stored session into what we are allowed to show.
 // We never send internal_note or mentor_id. The family only sees summary_for_family.
-function toPublicSession(session) {
+export function toPublicSession(session) {
   const publicSession = {
     session_id: session.session_id,
     student_id: session.student_id,
