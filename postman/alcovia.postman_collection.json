@@ -237,7 +237,7 @@
                 "exec": [
                   "pm.test(\"search_faqs matches sample_calls.json\", () => {",
                   "  const body = pm.response.json();",
-                  "  pm.expect(body.data.results[0].faq_id).to.eql('F004');",
+                  "  pm.expect(body).to.deep.eql({\"ok\":true,\"data\":{\"results\":[{\"faq_id\":\"F004\",\"question\":\"How long is a mentor session?\",\"answer\":\"A one-on-one mentor session is 45 minutes. Coach check-ins are 30 minutes.\",\"updated_at\":\"2026-02-11\"}]}});",
                   "});"
                 ]
               }

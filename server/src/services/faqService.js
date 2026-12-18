@@ -81,7 +81,10 @@ export function searchFaqs(caller, args) {
     // Best match first. If two are equal, the newer FAQ goes first.
     scored.sort((a, b) => b.score - a.score || b.faq.updated_at.localeCompare(a.faq.updated_at));
 
-    const results = scored.slice(0, 5).map(({ faq }) => ({
+    // Drop entries that match far less than the best one (they only share a common word)
+    const closeMatches = scored.filter((item) => item.score * 2 > scored[0].score);
+
+    const results = closeMatches.slice(0, 5).map(({ faq }) => ({
       faq_id: faq.faq_id,
       question: faq.question,
       answer: faq.answer,
