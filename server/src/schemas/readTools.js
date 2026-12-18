@@ -25,7 +25,7 @@ export const listSessionsSchema = z
 export const getProgressSchema = z
   .object({
     student_id: studentId,
-    from: z.string().optional().describe('Optional. Start date, YYYY-MM-DD (included).'),
+    from: z.string().optional().describe('Optional. Start date, YYYY-MM-DD (included), for example "2026-11-01".'),
     to: z.string().optional().describe('Optional. End date, YYYY-MM-DD (included).'),
   })
   .strict();
